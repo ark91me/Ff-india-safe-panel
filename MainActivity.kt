@@ -46,7 +46,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Floating panel started", Toast.LENGTH_SHORT).show()
             }
         }
-        action("3. Launch Free Fire") {
+        action("3. Launch Free Fire ") {
             val launch = packageManager.getLaunchIntentForPackage(gamePackage)
             if (launch != null) startActivity(launch)
             else Toast.makeText(this, "Game not found. Install the official game first.", Toast.LENGTH_LONG).show()
