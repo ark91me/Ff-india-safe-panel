@@ -11,7 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    private val gamePackage = "com.dts.freefireth"
+    private val gamePackage = "com.garena.game.ffi"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
