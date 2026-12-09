@@ -20,6 +20,7 @@ jobs:
 
       - name: Generate Gradle Wrapper
         run: |
+          mkdir -p gradle/wrapper
           if [ ! -f gradle/wrapper/gradle-wrapper.properties ]; then
             cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
