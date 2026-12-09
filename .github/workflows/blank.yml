@@ -8,7 +8,6 @@ jobs:
 build:
 runs-on: ubuntu-latest
 
-```
 steps:
   - name: Checkout code
     uses: actions/checkout@v4
@@ -23,19 +22,13 @@ steps:
     run: |
       if [ ! -f gradle/wrapper/gradle-wrapper.properties ]; then
         cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+      distributionBase=GRADLE_USER_HOME
+      distributionPath=wrapper/dists
+      distributionUrl=https\://services.gradle.org/distributions/gradle-8.0-bin.zip
+      zipStoreBase=GRADLE_USER_HOME
+      zipStorePath=wrapper/dists
+      EOF
+      fi
 
-```
-
-distributionBase=GRADLE_USER_HOME
-distributionPath=wrapper/dists
-distributionUrl=https://services.gradle.org/distributions/gradle-8.0-bin.zip
-zipStoreBase=GRADLE_USER_HOME
-zipStorePath=wrapper/dists
-EOF
-fi
-
-```
   - name: Build with Gradle
     run: ./gradlew assembleDebug
-
-```
