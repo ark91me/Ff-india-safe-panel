@@ -5,55 +5,43 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 
 class MainActivity : Activity() {
     private val gamePackage = "com.dts.freefireth"
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val layout = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 48, 36, 36)
-            setBackgroundColor(0xFF101426.toInt())
+            setPadding(28, 32, 28, 28)
+            setBackgroundColor(0xFF0F1426.toInt())
         }
-        fun label(s: String, size: Float = 17f) {
-            layout.addView(TextView(this).apply {
-                text = s; textSize = size; setTextColor(0xFFEAF2FF.toInt())
-                setPadding(0, 12, 0, 12)
-            })
+        fun addButton(label: String, action: () -> Unit) {
+            root.addView(Button(this).apply { text = label; setOnClickListener { action() } })
         }
-        fun action(title: String, run: () -> Unit) {
-            layout.addView(Button(this).apply { text = title; setOnClickListener { run() } })
+        root.addView(TextView(this).apply {
+            text = "FF INDIA • SAFE PANEL V2\n\nMovable floating dashboard"
+            textSize = 23f; setTextColor(-1); setPadding(0, 12, 0, 18)
+        })
+        addButton("Allow floating window permission") {
+            if (!Settings.canDrawOverlays(this))
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            else Toast.makeText(this, "Permission already allowed", Toast.LENGTH_SHORT).show()
         }
-        label("FF INDIA  •  SAFE PANEL", 24f)
-        label("Floating dashboard + game launcher")
-        label("This panel does not modify the game or provide cheats.")
-        action("1. Allow floating overlay") {
-            if (!Settings.canDrawOverlays(this)) {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")))
-            } else Toast.makeText(this, "Overlay permission already enabled", Toast.LENGTH_SHORT).show()
+        addButton("START FLOATING PANEL") {
+            if (Settings.canDrawOverlays(this)) startService(Intent(this, OverlayService::class.java))
+            else Toast.makeText(this, "Allow overlay permission first", Toast.LENGTH_LONG).show()
         }
-        action("2. Start floating panel") {
-            if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Allow overlay permission first", Toast.LENGTH_LONG).show()
-            } else {
-                startForegroundService(Intent(this, OverlayService::class.java))
-                Toast.makeText(this, "Floating panel started", Toast.LENGTH_SHORT).show()
-            }
-        }
-        action("3. Launch Free Fire") {
+        addButton("LAUNCH FREE FIRE INDIA") {
             val launch = packageManager.getLaunchIntentForPackage(gamePackage)
             if (launch != null) startActivity(launch)
-            else Toast.makeText(this, "Game not found. Install the official game first.", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, "Official game app not found", Toast.LENGTH_LONG).show()
         }
-        action("Stop floating panel") { stopService(Intent(this, OverlayService::class.java)) }
-        label("Included: FPS/device dashboard placeholder, session notes, manual accuracy tracker.")
-        label("Not included: enemy ESP, wall tracking, aim-lock, aimbot, anti-ban bypass.")
-        setContentView(layout)
+        addButton("STOP FLOATING PANEL") { stopService(Intent(this, OverlayService::class.java)) }
+        root.addView(TextView(this).apply {
+            text = "\nV2 FEATURES\n• Drag overlay from blue title bar\n• Minimize / expand / close\n• Remembers last position\n• Sensitivity profile labels\n• HUD notes saved locally\n• Manual headshot/shot counter\n• Battery and free RAM display\n• Session timer\n\nNo ESP, wall tracking, aim-lock, aimbot or anti-cheat bypass."
+            textSize = 15f; setTextColor(0xFFEAF0FF.toInt())
+        })
+        setContentView(ScrollView(this).apply { addView(root) })
     }
 }
