@@ -1,7 +1,6 @@
 package com.cybershr1k.rex
 
 import android.app.*
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -11,7 +10,6 @@ import android.os.CountDownTimer
 import android.os.IBinder
 import android.view.*
 import android.widget.*
-import kotlin.math.max
 
 class FloatingPanelService : Service() {
     private lateinit var windowManager: WindowManager
@@ -25,8 +23,12 @@ class FloatingPanelService : Service() {
         super.onCreate()
         startForeground(77, makeNotification())
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        showPanel()
-        startSessionTimer()
+        try {
+            showPanel()
+            startSessionTimer()
+        } catch (error: Exception) {
+            stopSelf()
+        }
     }
 
     private fun makeNotification(): Notification {
@@ -128,8 +130,8 @@ class FloatingPanelService : Service() {
             }
         })
 
-        panel = root
         windowManager.addView(root, params)
+        panel = root
     }
 
     private fun toggleRow(label: String): View {
