@@ -1,59 +1,85 @@
-package com.example.ffindiasafepanel
+package com.cybershr1k.rex
 
-import android.app.Activity
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.view.Gravity
 
 class MainActivity : Activity() {
-    private val gamePackage = "com.garena.game.ffi"
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 41)
+        }
+        buildScreen()
+    }
+
+    private fun buildScreen() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 48, 36, 36)
-            setBackgroundColor(0xFF101426.toInt())
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(30), dp(22), dp(24))
+            setBackgroundColor(Color.rgb(8, 15, 23))
         }
-        fun label(s: String, size: Float = 17f) {
-            layout.addView(TextView(this).apply {
-                text = s; textSize = size; setTextColor(0xFFEAF2FF.toInt())
-                setPadding(0, 12, 0, 12)
-            })
+        val title = TextView(this).apply {
+            text = "REX  /  GAMING COMPANION"
+            textSize = 24f
+            setTextColor(Color.rgb(72, 255, 174))
+            gravity = Gravity.CENTER
         }
-        fun action(title: String, run: () -> Unit) {
-            layout.addView(Button(this).apply { text = title; setOnClickListener { run() } })
+        val subtitle = TextView(this).apply {
+            text = "LIQUID GLASS • FLOATING CONTROL PANEL"
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(24))
         }
-        label("FF INDIA  •  SAFE PANEL", 24f)
-        label("Floating dashboard + game launcher")
-        label("This panel does not modify the game or provide cheats.")
-        action("1. Allow floating overlay") {
-            if (!Settings.canDrawOverlays(this)) {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")))
-            } else Toast.makeText(this, "Overlay permission already enabled", Toast.LENGTH_SHORT).show()
+        val description = TextView(this).apply {
+            text = "A standalone companion overlay for session timing, practice notes and training statistics. It does not read, modify or interact with Free Fire game data."
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(24))
         }
-        action("2. Start floating panel") {
-            if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Allow overlay permission first", Toast.LENGTH_LONG).show()
-            } else {
-                startForegroundService(Intent(this, OverlayService::class.java))
-                Toast.makeText(this, "Floating panel started", Toast.LENGTH_SHORT).show()
+        val launch = Button(this).apply {
+            text = "ENABLE FLOATING REX PANEL"
+            setOnClickListener {
+                if (!Settings.canDrawOverlays(this@MainActivity)) {
+                    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName"))
+                    startActivity(intent)
+                    Toast.makeText(this@MainActivity, "Allow display over other apps, then return and tap Enable.", Toast.LENGTH_LONG).show()
+                } else {
+                    val service = Intent(this@MainActivity, FloatingPanelService::class.java)
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
+                }
             }
         }
-        action("3. Launch Free Fire ") {
-            val launch = packageManager.getLaunchIntentForPackage(gamePackage)
-            if (launch != null) startActivity(launch)
-            else Toast.makeText(this, "Game not found. Install the official game first.", Toast.LENGTH_LONG).show()
+        val note = TextView(this).apply {
+            text = "Session limit: 5 hours • Panel can be closed at any time"
+            textSize = 13f
+            setTextColor(Color.rgb(255, 112, 190))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(20), 0, 0)
         }
-        action("Stop floating panel") { stopService(Intent(this, OverlayService::class.java)) }
-        label("Included: FPS/device dashboard placeholder, session notes, manual accuracy tracker.")
-        label("Not included: enemy ESP, wall tracking, aim-lock, aimbot, anti-ban bypass.")
+        layout.addView(title)
+        layout.addView(subtitle)
+        layout.addView(description)
+        layout.addView(launch, LinearLayout.LayoutParams(-1, dp(54)))
+        layout.addView(note)
         setContentView(layout)
     }
 }
