@@ -4,14 +4,23 @@ plugins {
 }
 
 android {
-    namespace = "com.cybershr1k.rex"
+    namespace = "com.cybershrik.rex"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.cybershr1k.rex"
+        applicationId = "com.cybershrik.rex"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
     }
 }
